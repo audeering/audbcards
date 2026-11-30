@@ -62,6 +62,7 @@ def test_datacard(tmpdir, db, cache, request):
         "json_db",
         "mixed_db",
         "attachment_db",
+        "mixed_attachment_db",
     ],
 )
 @pytest.mark.parametrize("example", [True, False])

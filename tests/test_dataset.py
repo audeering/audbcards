@@ -406,6 +406,7 @@ def test_dataset_example_media_mixed(cache, mixed_media_db):
         ("mixed_db", "c0.json"),
         ("medium_db", None),
         ("attachment_db", None),
+        ("mixed_attachment_db", "c0.json"),
     ],
 )
 def test_dataset_example_json(db, expected, cache, request):
