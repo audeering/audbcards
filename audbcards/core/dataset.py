@@ -494,18 +494,24 @@ class _Dataset:
         r"""Example json file.
 
         Path to example json file from dataset.
+        Only media files are considered,
+        attachments are not.
         The json file needs to be stored in an archive
         with at most 1000 files.
         If the json file does not meet this criterium
-        or no json file is part of the dataset,
+        or no json media file is part of the dataset,
         ``None`` is returned instead.
 
         """
-        json_idx = [n for n, ext in enumerate(self.deps().format) if ext == "json"]
-        if not json_idx:
+        media = set(self.deps.media)
+        json_files = [
+            file
+            for file, ext in zip(self.deps.files, self.deps().format)
+            if ext == "json" and file in media
+        ]
+        if not json_files:
             return None
-        index = rng.choice(json_idx)
-        file = self.deps.files[index]
+        file = rng.choice(json_files)
         return file if self._files_in_archive(file) <= 1000 else None
 
     @functools.cached_property
