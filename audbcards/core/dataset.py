@@ -147,15 +147,6 @@ class _Dataset:
                 for cached_property in cls._repository_related_cached_properties:
                     obj.__dict__.pop(cached_property, None)
                     getattr(obj, cached_property)
-            # Cache files written by older versions of audbcards
-            # might store an attachment as example json,
-            # which cannot be loaded as media.
-            # It is removed,
-            # to request it again below
-            example_json = obj.__dict__.get("example_json")
-            if example_json is not None and example_json not in obj.deps.media:
-                cache_again = True
-                obj.__dict__.pop("example_json")
             # Load cached properties,
             # if they haven't been cached before,
             # e.g. properties added in newer versions of audbcards,

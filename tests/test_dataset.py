@@ -1245,55 +1245,6 @@ def test_dataset_missing_cached_properties(tmpdir, monkeypatch, json_db, load_ta
         load_dataset(load_tables)
 
 
-def test_dataset_cached_example_json_attachment(tmpdir, attachment_db):
-    """Test cached attachment as example json is replaced.
-
-    Cache files written by older versions of audbcards
-    might store an attachment as example json,
-    which cannot be loaded as media.
-    It should be calculated again
-    when loading the dataset from cache,
-    and stored in the cache file.
-
-    Args:
-        tmpdir: tmpdir fixture
-        attachment_db: attachment_db fixture
-
-    """
-    dataset_cls = audbcards.core.dataset._Dataset
-    cache_root = audeer.mkdir(tmpdir, "cache")
-    cache_file = dataset_cls._dataset_cache_path(
-        attachment_db.name,
-        pytest.VERSION,
-        cache_root,
-    )
-
-    def cache_file_content() -> dict:
-        with open(cache_file, "rb") as fp:
-            return pickle.load(fp).__dict__
-
-    # Create dataset and cache file
-    dataset = audbcards.Dataset(
-        attachment_db.name, pytest.VERSION, cache_root=cache_root
-    )
-    assert dataset.example_json is None
-
-    # Simulate cache file written by older versions of audbcards,
-    # which stored the attachment as example json
-    content = cache_file_content()
-    content["example_json"] = "manifest.json"
-    dataset.__dict__ = content
-    dataset_cls._save_pickled(dataset, cache_file)
-    assert cache_file_content()["example_json"] == "manifest.json"
-
-    # Example json is calculated again when loading from cache
-    dataset = audbcards.Dataset(
-        attachment_db.name, pytest.VERSION, cache_root=cache_root
-    )
-    assert dataset.example_json is None
-    assert cache_file_content()["example_json"] is None
-
-
 def test_dataset_publication_after_move(tmpdir, monkeypatch, repository, medium_db):
     """Test publication details of a moved dataset.
 
