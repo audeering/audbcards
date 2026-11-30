@@ -502,9 +502,7 @@ class _Dataset:
     def example_json(self) -> str | None:
         r"""Example json file.
 
-        Path to example json file from dataset.
-        Only media files are considered,
-        attachments are not.
+        Path to example json media file from dataset.
         The json file needs to be stored in an archive
         with at most 1000 files.
         If the json file does not meet this criterium
@@ -512,12 +510,9 @@ class _Dataset:
         ``None`` is returned instead.
 
         """
-        media = set(self.deps.media)
-        json_files = [
-            file
-            for file, ext in zip(self.deps.files, self.deps().format)
-            if ext == "json" and file in media
-        ]
+        df = self.deps()
+        json_files = set(df.index[df["format"] == "json"])
+        json_files = [file for file in self.deps.media if file in json_files]
         if not json_files:
             return None
         file = rng.choice(json_files)
