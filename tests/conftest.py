@@ -393,6 +393,102 @@ def mixed_db(
 
 
 @pytest.fixture(scope="session")
+def attachment_db(
+    tmpdir_factory,
+    repository,
+    audb_cache,
+):
+    r"""Publish and load a database with a JSON attachment.
+
+    The name of the database will be ``attachment_db``.
+
+    The database contains one WAV file in table ``"files"``
+    and the attachment ``manifest.json``,
+    which is not a media file.
+
+    """
+    name = "attachment_db"
+
+    db_path = tmpdir_factory.mktemp(name)
+
+    db = audformat.Database(
+        name=name,
+        source="https://github.com/audeering/audbcards",
+        usage="unrestricted",
+        expires=None,
+        languages=[],
+        description="Database with a JSON attachment.",
+        author="H Wierstorf, C Geng, B E Abrougui",
+        license=audformat.define.License.CC0_1_0,
+    )
+    db["files"] = audformat.Table(audformat.filewise_index(["f0.wav"]))
+    create_audio_files(db, db_path, [1])
+
+    path = audeer.path(db_path, "manifest.json")
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump({"files": ["f0.wav"]}, fp)
+    db.attachments["manifest"] = audformat.Attachment("manifest.json")
+
+    db.save(db_path)
+
+    # Publish and load database
+    audb.publish(db_path, pytest.VERSION, repository)
+    db = audb.load(name, version=pytest.VERSION, verbose=False)
+    return db
+
+
+@pytest.fixture(scope="session")
+def mixed_attachment_db(
+    tmpdir_factory,
+    repository,
+    audb_cache,
+):
+    r"""Publish and load a database with JSON media and a JSON attachment.
+
+    The name of the database will be ``mixed_attachment_db``.
+
+    The database contains one WAV file in table ``"files"``,
+    the JSON media file ``c0.json`` in table ``"json"``,
+    and the attachment ``manifest.json``.
+    The attachment is stored first in the dependency table.
+
+    """
+    name = "mixed_attachment_db"
+
+    db_path = tmpdir_factory.mktemp(name)
+
+    db = audformat.Database(
+        name=name,
+        source="https://github.com/audeering/audbcards",
+        usage="unrestricted",
+        expires=None,
+        languages=[],
+        description="Database with JSON media and a JSON attachment.",
+        author="H Wierstorf, C Geng, B E Abrougui",
+        license=audformat.define.License.CC0_1_0,
+    )
+    db["files"] = audformat.Table(audformat.filewise_index(["f0.wav"]))
+    create_audio_files(db, db_path, [1])
+
+    db["json"] = audformat.Table(audformat.filewise_index(["c0.json"]))
+    path = audeer.path(db_path, "c0.json")
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump([{"role": "human", "audio": "f0.wav"}], fp)
+
+    path = audeer.path(db_path, "manifest.json")
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump({"files": ["f0.wav", "c0.json"]}, fp)
+    db.attachments["manifest"] = audformat.Attachment("manifest.json")
+
+    db.save(db_path)
+
+    # Publish and load database
+    audb.publish(db_path, pytest.VERSION, repository)
+    db = audb.load(name, version=pytest.VERSION, verbose=False)
+    return db
+
+
+@pytest.fixture(scope="session")
 def mixed_media_db(
     tmpdir_factory,
     repository,
