@@ -7,6 +7,12 @@ The format is based on `Keep a Changelog`_,
 and this project adheres to `Semantic Versioning`_.
 
 
+Version 1.1.2 (2026-12-02)
+--------------------------
+
+* Fixed: pick example JSON files only from media files
+
+
 Version 1.1.1 (2026-11-24)
 --------------------------
 
