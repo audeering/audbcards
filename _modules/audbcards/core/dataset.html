@@ -67,7 +67,7 @@
             
             
               <div class="version">
-                v1.1.1
+                v1.1.2
               </div>
             
           
@@ -641,19 +641,20 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">example_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Example json file.</span>
 
-<span class="sd">        Path to example json file from dataset.</span>
+<span class="sd">        Path to example json media file from dataset.</span>
 <span class="sd">        The json file needs to be stored in an archive</span>
 <span class="sd">        with at most 1000 files.</span>
 <span class="sd">        If the json file does not meet this criterium</span>
-<span class="sd">        or no json file is part of the dataset,</span>
+<span class="sd">        or no json media file is part of the dataset,</span>
 <span class="sd">        ``None`` is returned instead.</span>
 
 <span class="sd">        """</span>
-        <span class="n">json_idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">ext</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">deps</span><span class="p">()</span><span class="o">.</span><span class="n">format</span><span class="p">)</span> <span class="k">if</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">"json"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">json_idx</span><span class="p">:</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">deps</span><span class="p">()</span>
+        <span class="n">json_files</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"json"</span><span class="p">])</span>
+        <span class="n">json_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">deps</span><span class="o">.</span><span class="n">media</span> <span class="k">if</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">json_files</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">json_files</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">json_idx</span><span class="p">)</span>
-        <span class="n">file</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">deps</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="n">file</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">json_files</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">file</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_in_archive</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1000</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="nd">@functools</span><span class="o">.</span><span class="n">cached_property</span>
@@ -1695,7 +1696,7 @@
         
         
         
-          Built with <a href="https://www.sphinx-doc.org">Sphinx</a> on 2026/11/24 using the <a href="https://github.com/audeering/sphinx-audeering-theme/">audEERING theme</a>
+          Built with <a href="https://www.sphinx-doc.org">Sphinx</a> on 2026/12/02 using the <a href="https://github.com/audeering/sphinx-audeering-theme/">audEERING theme</a>
         
     </p>
   </div>
